@@ -1,70 +1,65 @@
-# 🖥️ Full-Custom VLSI Design: 2-Bit Synchronous Counter
+# Full-Custom 2-Bit Synchronous Counter (CMOS 90 nm)
 
-## 📖 Project Overview
-This project is Lab 4 of the **Digital IC Design (CE222)** course at the University of Information Technology - VNU-HCM. 
+Lab 4 of Digital IC Design (CE222), University of Information Technology (UIT), VNU-HCM.
 
-The objective of this project is to implement a Full-Custom IC design flow for a **2-bit synchronous counter**. The design is built from the physical gate level, starting with basic logic gates (NOT, NAND2), packaged into a D Flip-Flop, upgraded to a JK Flip-Flop, and finally integrated into a complete counter circuit.
+A 2-bit synchronous counter designed full-custom, from transistors up. I started with an inverter and a NAND2, built a master-slave D flip-flop from them, turned it into a JK flip-flop, and used two JK flip-flops for the counter. Each block has a schematic, a symbol, a layout, and pre-layout and post-layout simulations.
 
-## 🛠️ Tools and Technologies
-* **Design Environment:** Synopsys Custom Compiler
-* **Technology Node:** CMOS 90nm
-* **Verification Flow:** DRC, LVS, Parasitic Extraction (StarRC), Transient Simulation (HSPICE).
+## Tools
 
-## 📂 Directory Structure
-* `inv/`, `NAND2/`: Basic logic gates (Schematic & Layout).
-* `DFF/`: Master-Slave D Flip-Flop block.
-* `JKFF/`: JK Flip-Flop block synthesized from D-FF and NAND2 logic network.
-* `Counter/`: 2-bit synchronous counter block (Top-level).
----
+Synopsys Custom Compiler on a 90 nm CMOS process: DRC and LVS, parasitic extraction with StarRC, transient simulation with HSPICE.
 
-## 🚀 Design Process & Implementation
+## Folders
+
+- `inv/`, `NAND2/`: basic gates
+- `DFF/`: master-slave D flip-flop
+- `JKFF/`: JK flip-flop (D flip-flop plus a NAND2 input network)
+- `Counter/`: the 2-bit counter and its testbench
+
+## Design
 
 ### 1. D Flip-Flop (Master-Slave)
-Designed a positive-edge-triggered D-FF. The W/L ratio of PMOS/NMOS was optimally calculated (Wp = 3Wn for the NOT gate) to balance the capacitor charge and discharge time (Rise time ≈ Fall time).
+A positive-edge-triggered D flip-flop built from NAND2 gates. The clock goes through an inverter inside the flip-flop so that the master and slave latches open on opposite clock phases. The inverter uses Wp = 3Wn so that rise and fall times come out close to each other.
 
-* **Schematic & Symbol:**
+**Schematic and symbol**
 
 DFF Schematic: <img width="1276" height="397" alt="Screenshot 2026-06-01 191604" src="https://github.com/user-attachments/assets/a3d84efb-9aeb-4864-9b54-53c95d58fe25" />
 
 DFF Symbol: <img width="1091" height="610" alt="Screenshot 2026-06-01 191543" src="https://github.com/user-attachments/assets/5aa7f5a8-691b-4fec-b1d6-bb2d78fbf5bf" />
 
-* **Pre-Layout Simulation:**
+**Pre-layout simulation**
 DFF Pre-Layout Waveform: <img width="1217" height="476" alt="Screenshot 2026-06-01 191509" src="https://github.com/user-attachments/assets/8b52cce5-2489-4d7d-9b62-6f76e998181a" />
 
-* **Layout & Post-Layout Simulation:**
+**Layout and post-layout simulation**
 
 DFF Layout: <img width="1092" height="632" alt="Screenshot 2026-06-01 191428" src="https://github.com/user-attachments/assets/89d6b8f8-b0be-4fee-999b-b233a12071c8" />
 
 DFF Post-Layout Waveform: <img width="1217" height="495" alt="Screenshot 2026-06-01 191358" src="https://github.com/user-attachments/assets/5591a3d3-a782-4b1f-87fb-4a4a06359b60" />
 
----
 
 ### 2. JK Flip-Flop
-Applied De Morgan's theorem to synthesize the input logic network for the JK-FF using only NAND2 and NOT gates, which are connected directly to the D-FF core.
+The input network uses only NAND2 and NOT gates (rewritten with De Morgan's law) in front of the D flip-flop.
 Characteristic equation: $D = \overline{(\overline{J\overline{Q}}) \cdot (\overline{\overline{K}Q})}$
 
-* **Schematic & Symbol:**
+**Schematic and symbol**
 
 JKFF Schematic: <img width="1065" height="404" alt="Screenshot 2026-06-01 191303" src="https://github.com/user-attachments/assets/686b4718-b336-4024-a482-d98861eca409" />
 
 JKFF Symbol: <img width="944" height="452" alt="Screenshot 2026-06-01 191248" src="https://github.com/user-attachments/assets/1e41a53f-26ab-48f2-a207-6e049c149127" />
 
-* **Pre-Layout Simulation:**
+**Pre-layout simulation**
 JKFF Pre-Layout Waveform: <img width="1050" height="429" alt="Screenshot 2026-06-01 191109" src="https://github.com/user-attachments/assets/48a2e9b7-6b9e-4ce8-b859-bde72c5ff44e" />
 
-* **Layout & Post-Layout Simulation:**
+**Layout and post-layout simulation**
 
 JKFF Layout: <img width="1076" height="479" alt="Screenshot 2026-06-01 191034" src="https://github.com/user-attachments/assets/671aa920-0365-4d6a-a4b4-94fb798699e2" />
 
 JKFF Post-Layout Waveform: <img width="1158" height="475" alt="Screenshot 2026-06-01 191005" src="https://github.com/user-attachments/assets/6bf90d32-2c75-4800-958a-2c843fb4eeda" />
 
----
 
 ### 3. 2-Bit Synchronous Counter
-Designed the counter based on the state transition diagram: `00 -> 01 -> 11 -> 00`. 
-Input excitation equations (simplified using K-map): $J_1 = K_1 = Q_0$ and $J_0 = VDD, K_0 = Q_1$.
+The counter goes through three states, `00 -> 01 -> 11 -> 00`. From the K-maps: $J_1 = K_1 = Q_0$, $J_0 = V_{DD}$, $K_0 = Q_1$.
 
-* **Schematic & Symbol:**
+**Schematic and symbol**
 
 Counter Schematic:
 
@@ -74,20 +69,20 @@ Counter Symbol:
 
 <img width="727" height="424" alt="Screenshot 2026-06-01 190747" src="https://github.com/user-attachments/assets/76c38354-97f6-418d-9d6f-ed15164d5ea5" />
 
-* **Testbench Configuration (Testing Self-Correcting property):**
-Using HSPICE commands (`.ic` via `includeSPICE`) to force the initial state to the unused state `10` and adding a clock delay to observe the self-correcting behavior.
+**Testbench (self-correction check)**
+The unused state is `10`. The testbench forces the counter into it with an HSPICE `.ic` statement (through `includeSPICE`) and delays the first clock edge.
 
 Counter Testbench:
 
 <img width="816" height="769" alt="Screenshot 2026-06-01 190455" src="https://github.com/user-attachments/assets/e2ad2206-6e79-4d9c-b41c-8667714dac07" />
 
-* **Pre-Layout Simulation (Self-Correcting to 11):**
-*As shown below, forced at state `10` (0ns - 2ns), the circuit automatically jumps to state `11` at the first clock edge, proving its self-correcting capability.*
+**Pre-layout simulation (recovers to 11)**
+*Forced to `10` from 0 to 2 ns, the counter moves to `11` on the first clock edge and then follows the normal sequence.*
 
 Counter Pre-Layout Waveform: 
 <img width="1289" height="535" alt="Screenshot 2026-06-01 190425" src="https://github.com/user-attachments/assets/0fc563d6-6a2c-4637-bbd8-ad960da916ac" />
 
-* **Layout & Post-Layout Simulation:**
+**Layout and post-layout simulation**
 
 Counter Layout:
 <img width="1403" height="363" alt="Screenshot 2026-06-01 190343" src="https://github.com/user-attachments/assets/140da238-2a24-424b-b6ed-022e0245e53c" />
@@ -95,22 +90,18 @@ Counter Layout:
 Counter Post-Layout Waveform:
 <img width="1292" height="489" alt="Screenshot 2026-06-01 190243" src="https://github.com/user-attachments/assets/8fb6e41b-3d87-4dba-bc79-426d84f66b0b" />
 
----
 
-## 📊 Evaluation Results (Timing Analysis)
-Transient simulation was performed in both ideal (Pre-layout) and realistic (Post-layout - with extracted RC parasitics) environments.
+## Timing results
+
+Transient simulation before layout and after layout (with extracted RC parasitics):
 
 | Circuit Block | Stage | Rise Time ($t_r$) | Fall Time ($t_f$) | Delay ($t_{cq}$) |
 | :--- | :--- | :--- | :--- | :--- |
-| **D-FF** | Pre-layout | 86.7 ps | 47.7 ps | 52.4 ps |
+| D-FF | Pre-layout | 86.7 ps | 47.7 ps | 52.4 ps |
 | | Post-layout | 87.9 ps | 51.4 ps | 58.0 ps |
-| **JK-FF** | Pre-layout | 91.2 ps | 66.0 ps | 62.0 ps |
+| JK-FF | Pre-layout | 91.2 ps | 66.0 ps | 62.0 ps |
 | | Post-layout | 117.0 ps | 84.3 ps | 74.7 ps |
 
-**Key Conclusions:**
-* **Post-layout vs Pre-layout:** Post-layout always exhibits a greater delay due to the impact of parasitic capacitance and resistance from the physical metal routing.
-* **JK-FF vs D-FF:** The JK-FF is slower than the D-FF because its outputs must drive an additional load (fan-out) from the feedback routing, and the input signals suffer additional gate delay from the NAND2 combinational network.
+Post-layout delays are longer because of the resistance and capacitance of the routing. The JK flip-flop is slower than the D flip-flop: its outputs also drive the feedback wiring, and its inputs pass through the extra NAND2 stage.
 
-## 👨‍💻 Author
-* **Nguyen Dinh Nhat Nguyen** (Student ID: 23521043)
-* Student at the Faculty of Computer Engineering - UIT, VNU-HCM.
+Author: Nguyen Dinh Nhat Nguyen (23521043), Faculty of Computer Engineering, UIT.
